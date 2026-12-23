@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>GTFOBalance</AssemblyName>
+    <Version>1.0.0</Version>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(BepInEx)/core/0Harmony.dll;$(BepInEx)/core/BepInEx.Core.dll;$(BepInEx)/core/BepInEx.Unity.IL2CPP.dll;$(BepInEx)/core/Il2CppInterop.*.dll;$(BepInEx)/core/SemanticVersioning.dll" Private="false" />
+    <Reference Include="$(BepInEx)/interop/*.dll" Exclude="$(BepInEx)/interop/netstandard.dll" Private="false" />
+    <Reference Include="$(BepInEx)/plugins/**/GTFO-API.dll" Private="false" />
+  </ItemGroup>
+</Project>
