@@ -36,7 +36,7 @@ public class SliderInfoTests
 
     [TestCase(0,5)]
     [TestCase(5,14)]
-    [TestCase(14, 29)]
+    [TestCase(14, 34)]
     public void LockedPlayersCanInspectAllRows(int start, int end)
     {
         int row = -2;

@@ -8,6 +8,6 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1"/>
     <PackageReference Include="NUnit" Version="4.2.2"/>
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0"/>
-    <Compile Include="../src/SharedLobby.cs;../src/LobbyDebounce.cs;../src/Protocol.cs;../src/MenuNavigation.cs;../src/Gamepad.cs;../src/SliderInfo.cs;../src/JumpCycle.cs;../src/PackEffects.cs" />
+    <Compile Include="../src/SharedLobby.cs;../src/LobbyDebounce.cs;../src/Protocol.cs;../src/MenuNavigation.cs;../src/Gamepad.cs;../src/SliderInfo.cs;../src/JumpCycle.cs;../src/Motion.cs;../src/PackEffects.cs" />
   </ItemGroup>
 </Project>

@@ -5,7 +5,7 @@ using Phase = GTFOBalance.JumpCycle.Phase;
 
 namespace GTFOBalance;
 
-internal static class DoubleJump
+internal static class MultiJump
 {
     private static readonly JumpCycle cycle = new();
     private static int strength;
@@ -15,14 +15,14 @@ internal static class DoubleJump
     {
         cycle.Reset();
         owner = IntPtr.Zero;
-        strength = values != null && values[SliderInfo.DoubleJump] == 100
-            ? values[SliderInfo.JumpStrength] : 0;
+        cycle.TotalJumps = values?[SliderInfo.JumpCount] ?? 1;
+        strength = cycle.TotalJumps > 1 ? values![SliderInfo.JumpStrength] : 0;
     }
 
     internal static void Tick()
     {
         if (strength == 0) return;
-        if (GameStateManager.CurrentStateName != eGameStateName.InLevel)
+        if (BalancePanel.Block || GameStateManager.CurrentStateName != eGameStateName.InLevel)
         {
             cycle.Reset();
             return;
@@ -48,9 +48,10 @@ internal static class DoubleJump
             State.Fall => Phase.Fall,
             _ => Phase.Other
         };
-        bool pressed = (phase is Phase.Jump or Phase.Fall) &&
-            InputMapper.GetButtonDown.Invoke(InputAction.Jump, player.InputFilter);
-        if (!cycle.Advance(phase, pressed)) return;
+        bool down = InputMapper.GetButtonDown.Invoke(InputAction.Jump, player.InputFilter);
+        bool held = InputMapper.GetButton.Invoke(InputAction.Jump, player.InputFilter);
+        bool skippedJump = phase == Phase.Fall && movement.m_lastStateEnum == State.Jump;
+        if (!cycle.Advance(phase, down, held, Time.unscaledTime, skippedJump)) return;
 
         float speed = JumpCycle.Speed(player.PlayerData.jumpVelInitial, strength);
         if (phase == Phase.Fall) movement.ChangeState(State.Jump);

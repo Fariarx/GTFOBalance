@@ -21,8 +21,8 @@ internal static class MenuChatGuard
 
 internal static class BalancePanel
 {
-    static readonly string[] keys = {"Health", "GunDamage", "Ammo", "RegenCap", "FriendlyFire", "Enemies", "Patrols", "Medicine", "AmmoPacks", "Tools", "Disinfection", "Consumables", "Doors", "Foam", "RegenRate", "FallDamage", "WalkSpeed", "RunSpeed", "CrouchSpeed", "LadderSpeed", "JumpSpeed", "AirTime", "AirDamage", "DoubleJump", "JumpStrength", "MedUse", "AmmoUse", "ToolUse", "DisinfectUse"};
-    static readonly int[][] presets = { new[]{100, 100, 100, 20, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 0, 100, 100, 100, 100, 100}, new[]{125, 110, 120, 35, 75, 90, 80, 125, 125, 120, 125, 120, 130, 125, 125, 75, 100, 100, 105, 110, 100, 125, 75, 0, 100, 100, 100, 100, 100}, new[]{150, 125, 150, 50, 50, 75, 60, 150, 150, 150, 150, 150, 175, 150, 150, 50, 105, 105, 115, 125, 100, 150, 50, 0, 100, 100, 100, 100, 100} };
+    static readonly string[] keys = {"Health", "GunDamage", "Ammo", "RegenCap", "FriendlyFire", "Enemies", "Patrols", "Medicine", "AmmoPacks", "Tools", "Disinfection", "Consumables", "Doors", "Foam", "RegenRate", "FallDamage", "WalkSpeed", "RunSpeed", "CrouchSpeed", "LadderSpeed", "JumpSpeed", "AirTime", "AirDamage", "JumpCount", "JumpStrength", "MedUse", "AmmoUse", "ToolUse", "DisinfectUse", "Magazine", "Gravity", "Vampirism", "Rocket", "Ice"};
+    static readonly int[][] presets = { new[]{100, 100, 100, 20, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 1, 100, 100, 100, 100, 100, 100, 100, 0, 0, 0}, new[]{125, 110, 120, 35, 75, 90, 80, 125, 125, 120, 125, 120, 130, 125, 125, 75, 100, 100, 105, 110, 100, 125, 75, 1, 100, 100, 100, 100, 100, 100, 100, 0, 0, 0}, new[]{150, 125, 150, 50, 50, 75, 60, 150, 150, 150, 150, 150, 175, 150, 150, 50, 105, 105, 115, 125, 100, 150, 50, 1, 100, 100, 100, 100, 100, 100, 100, 0, 0, 0} };
     internal static readonly int[] min = SliderInfo.min, max = SliderInfo.max;
     static readonly string[] languages = {"English", "Русский", "Deutsch", "Français", "Español"};
     static readonly string[] codes = { "en", "ru", "de", "fr", "es" };
@@ -30,10 +30,13 @@ internal static class BalancePanel
     static int lang;
     static readonly Dictionary<string,string[]> translations = new()
     {
-        ["DoubleJump"] = new[] {"Double jump", "Двойной прыжок", "Doppelsprung", "Double saut", "Salto doble"},
-        ["JumpStrength"] = new[] {"Second jump power", "Сила 2-го прыжка", "Zweiter Sprung", "Force du 2ᵉ saut", "Fuerza del 2.º salto"},
-        ["Off"] = new[] {"Off", "Выкл", "Aus", "Non", "No"},
-        ["On"] = new[] {"On", "Вкл", "Ein", "Oui", "Sí"},
+        ["JumpCount"] = new[] {"Multi-jump", "Мультипрыжок", "Mehrfachsprung", "Sauts multiples", "Salto múltiple"},
+        ["JumpStrength"] = new[] {"Air jump power", "Сила в воздухе", "Luftsprungkraft", "Force en l’air", "Potencia en el aire"},
+        ["Magazine"] = new[] {"Magazine size", "Размер магазина", "Magazingröße", "Taille du chargeur", "Capacidad del cargador"},
+        ["Gravity"] = new[] {"Gravity", "Гравитация", "Schwerkraft", "Gravité", "Gravedad"},
+        ["Vampirism"] = new[] {"Vampirism", "Вампиризм", "Vampirismus", "Vampirisme", "Vampirismo"},
+        ["Rocket"] = new[] {"Rocket sprint", "Ракетный спринт", "Raketensprint", "Sprint fusée", "Esprint cohete"},
+        ["Ice"] = new[] {"Icy floor", "Ледяной пол", "Eisboden", "Sol gelé", "Suelo helado"},
         ["MedUse"] = new[] {"Medipack healing", "Лечение аптечкой", "Heilung pro Medikit", "Soins par kit", "Cura por botiquín"},
         ["AmmoUse"] = new[] {"Ammo per use", "Патроны за раз", "Munition pro Einsatz", "Munitions par dose", "Munición por uso"},
         ["ToolUse"] = new[] {"Tool charge per use", "Заряд за раз", "Ladung pro Einsatz", "Charge par dose", "Carga por uso"},
@@ -88,10 +91,10 @@ internal static class BalancePanel
         ["RegenRate"] = new[] {"Health regen rate", "Скорость регенерации", "Heilungsrate", "Régénération par sec.", "Regeneración por seg."},
         ["FallDamage"] = new[] {"Fall damage", "Урон от падения", "Fallschaden", "Dégâts de chute", "Daño por caída"},
         ["WalkSpeed"] = new[] {"Walk speed", "Скорость ходьбы", "Gehtempo", "Vitesse de marche", "Velocidad al caminar"},
-        ["RunSpeed"] = new[] {"Run speed", "Скорость бега", "Lauftempo", "Vitesse de course", "Velocidad al correr"},
+        ["RunSpeed"] = new[] {"Super speed", "Суперскорость", "Supertempo", "Super vitesse", "Supervelocidad"},
         ["CrouchSpeed"] = new[] {"Crouch speed", "Скорость в приседе", "Schleichtempo", "Vitesse accroupie", "Velocidad en cuclillas"},
         ["LadderSpeed"] = new[] {"Ladder speed", "Скорость на лестнице", "Klettertempo", "Vitesse sur échelle", "Velocidad en escalera"},
-        ["JumpSpeed"] = new[] {"Jump velocity", "Скорость прыжка", "Absprungtempo", "Vitesse de saut", "Velocidad de salto"},
+        ["JumpSpeed"] = new[] {"Super jump", "Суперпрыжок", "Supersprung", "Super saut", "Supersalto"},
         ["AirTime"] = new[] {"Air supply duration", "Запас воздуха", "Luftvorrat", "Durée de la réserve d’air", "Duración del aire"},
         ["AirDamage"] = new[] {"Suffocation damage", "Урон от удушья", "Erstickungsschaden", "Dégâts d’asphyxie", "Daño por asfixia"},
         ["AdvancedNote"] = new[] {"100% is the base value. Regen rate does not change the health cap.", "100 % — базовое значение. Скорость регенерации не меняет её предел.", "100 % ist der Basiswert. Die Heilungsrate ändert das Limit nicht.", "100 % est la valeur de base. La vitesse de soin ne change pas le plafond.", "100 % es el valor base. La regeneración no cambia el límite de salud."},
@@ -112,19 +115,20 @@ internal static class BalancePanel
         cfg = config;
         language = cfg.Bind("Local", "Language", "en", "Menu language (en, ru, de, fr, es). Local only.");
         lang = Math.Max(0, Array.IndexOf(codes, language.Value));
+        float legacy = cfg.Bind("Balance", "DoubleJump", 0f, "Legacy jump setting").Value;
+        cfg.Remove(new ConfigDefinition("Balance", "DoubleJump"));
         for (int i = 0; i < keys.Length; i++)
         {
-            bool toggle = i == SliderInfo.DoubleJump;
-            AcceptableValueBase limits = toggle ? new AcceptableValueList<float>(0, 100)
-                : new AcceptableValueRange<float>(min[i], max[i]);
-            string unit = toggle ? " (0 = off, 100 = on)" : " (%)";
-            fields[i] = cfg.Bind("Balance", keys[i], (float)presets[0][i],
+            var limits = new AcceptableValueRange<float>(min[i], max[i]);
+            string unit = i == SliderInfo.JumpCount ? "" : " (%)";
+            float initial = i == SliderInfo.JumpCount && legacy >= 50 ? 2 : presets[0][i];
+            fields[i] = cfg.Bind("Balance", keys[i], initial,
                 new ConfigDescription(translations[keys[i]][0] + unit + " — " + SliderInfo.Help[keys[i]][0], limits));
         }
     }
     internal static int[]? Session;
     internal static int[] Local() => fields.Select((f,i) => float.IsFinite(f.Value)
-        ? Math.Clamp((int)Math.Round(f.Value / 5) * 5, min[i], max[i]) : presets[0][i]).ToArray();
+        ? Math.Clamp((int)Math.Round(f.Value / SliderInfo.Step(i)) * SliderInfo.Step(i), min[i], max[i]) : presets[0][i]).ToArray();
     internal static int[] Effective => Session ?? local;
     private static int[] local = Array.Empty<int>();
     internal static void Reload() { Session = null; local = Local(); }
@@ -195,20 +199,24 @@ internal static class BalancePanel
     internal static void Accept(byte[] patch, bool remote)
     {
         var current = Current();
-        var before = (int[])current.Clone();
         if (!Room.Merge(patch, current, min, max, remote)) return;
-        if (!remote)
+
+        // Only the host accepts patches. Clients receive snapshots in Lobby.OnSnapshot.
+        var old = cfg.SaveOnConfigSet;
+        cfg.SaveOnConfigSet = false;
+        try
         {
-            var old = cfg.SaveOnConfigSet;
-            cfg.SaveOnConfigSet = false;
-            try
+            for (int i = 0; i < SharedLobby.N; i++)
             {
-                for (int i = 0; i < SharedLobby.N; i++) if (current[i] != before[i]) fields[i].Value = current[i];
-                cfg.Save();
+                if (fields[i].Value != current[i]) fields[i].Value = current[i];
             }
-            finally { cfg.SaveOnConfigSet = old; }
+            cfg.Save();
         }
-        if (!remote) local = Local();
+        catch (IOException ex) { Plugin.Logger.LogError("Could not save lobby settings: " + ex.Message); }
+        catch (UnauthorizedAccessException ex) { Plugin.Logger.LogError("Could not save lobby settings: " + ex.Message); }
+        finally { cfg.SaveOnConfigSet = old; }
+
+        local = current;
         Session = current;
         Lobby.Commit();
         Plugin.Logger.LogInfo("F6 lobby " + Room.Revision + " " + string.Join(",", current));
@@ -228,16 +236,17 @@ internal static class BalancePanel
         Array.Clear(dirty);
         Refresh();
     }
-    const int RowStep = 30;
+    static int RowStep => tab == 3 ? 27 : 30;
     const int RowTop = 123;
     static bool lobby;
+    static bool viewing => openedAt == eGameStateName.InLevel;
     static float toastUntil;
     static eGameStateName openedAt;
     static readonly string[] tabs = { "Player", "Expedition", "Settings", "Advanced" };
     static readonly int[] edges = {21, 100, 222, 337, 469};
     static int LangX(int i) => 21 + i * 586 / 5;
-    const int Footer = 31;
-    static float Height => !open ? 96 : Footer + (tab == 2 ? 211 : !lobby ? 188 : RowTop + (end - start) * RowStep + 70);
+    static int Footer => viewing ? 83 : 31;
+    static float Height => !open ? 96 : Footer + (tab == 2 ? 211 : !lobby && !viewing ? 188 : RowTop + (end - start) * RowStep + 70);
     static int AccessX(int mode) => 333 + mode * 76;
     static readonly string[] profileNames = { "Original", "Medium", "Easy", "Custom" };
     static readonly int[] custom = new int[SharedLobby.N];
@@ -290,7 +299,7 @@ internal static class BalancePanel
     static void Navigate(int dx, int dy, bool apply)
     {
         bool canEdit = lobby && edit && (!client || Lobby.Received);
-        bool inspect = lobby && (!client || Lobby.Received);
+        bool inspect = viewing || lobby && (!client || Lobby.Received);
         if (!canEdit && selected is Profiles or Permissions) selected = Tabs;
         if (selected == Tabs)
         {
@@ -300,6 +309,7 @@ internal static class BalancePanel
         }
         if (tab == 2)
         {
+            if (viewing) return;
             if (dy != 0) selected = selected == Tabs ? 0 : Tabs;
             else if (dx != 0) SetLanguage(MenuNavigation.Step(lang, dx, 0, languages.Length));
             return;
@@ -314,11 +324,7 @@ internal static class BalancePanel
         if (!canEdit) return;
         if (selected >= 0)
         {
-            if (selected == SliderInfo.DoubleJump)
-            {
-                if (dx != 0 || apply) Set(selected, 100 - draft[selected]);
-            }
-            else if (dx != 0) Set(selected, draft[selected] + dx * 5);
+            if (dx != 0) Set(selected, draft[selected] + dx * SliderInfo.Step(selected));
             if (apply) Commit(true);
             return;
         }
@@ -334,14 +340,14 @@ internal static class BalancePanel
         if (open) { Finish(); return; }
         openedAt = GameStateManager.CurrentStateName;
         lobby = Allowed;
-        if (!lobby && openedAt is not (eGameStateName.NoLobby or eGameStateName.Offline or eGameStateName.FakeLobby))
+        if (!lobby && !viewing && openedAt is not (eGameStateName.NoLobby or eGameStateName.Offline or eGameStateName.FakeLobby))
         {
             toastUntil = Time.unscaledTime + 2.5f;
             return;
         }
         toastUntil = 0;
         Plugin.Logger.LogInfo($"F6 opened in {openedAt}");
-        if (lobby) { client = Lobby.Client; CopyValues(); }
+        if (lobby || viewing) { client = Lobby.Client; CopyValues(); }
         Page(0); message = ""; open = true;
     }
     internal static void Update()
@@ -406,7 +412,13 @@ internal static class BalancePanel
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
             Box(0, 0, 628, Height, bg);
             Box(21, Height - Footer, 586, 1, hover);
-            Text(T("Nav"), 18, Height - Footer + 1, 592, Footer - 2, 13, soft, TextAnchor.MiddleCenter);
+            if (viewing)
+            {
+                Text(T("Locked"), 21, Height - 82, 586, 26, 15, mint, TextAnchor.MiddleCenter);
+                Text(T("Hint"), 21, Height - 57, 586, 24, 14, soft, TextAnchor.MiddleCenter);
+                Box(21, Height - 31, 586, 1, hover);
+            }
+            Text(T("Nav"), 18, Height - 30, 592, 29, 13, soft, TextAnchor.MiddleCenter);
             Text("GTFO   /   " + T("Balance"), 21, 8, 201, 34, 18, white);
             Text("F6  /  ESC  /  B", 488, 9, 119, 32, 14, soft, TextAnchor.MiddleRight);
             Box(21, 77, 586, 1, hover);
@@ -431,7 +443,7 @@ internal static class BalancePanel
                 Text(T("Local"), 21, 163, 586, 32, 14, soft);
                 return;
             }
-            if (!lobby)
+            if (!lobby && !viewing)
             {
                 Text(T("Join"), 21, 97, 586, 32, 18, mint, TextAnchor.MiddleCenter);
                 Text(T("Hint"), 21, 132, 586, 30, 15, soft, TextAnchor.MiddleCenter);
@@ -475,33 +487,20 @@ internal static class BalancePanel
                     Text("<", 223, mid - 14, 30, 28, 16, mint, TextAnchor.MiddleCenter);
                     Text(">", 499, mid - 14, 30, 28, 16, mint, TextAnchor.MiddleCenter);
                 }
-                if (i == SliderInfo.DoubleJump)
-                {
-                    for (int j = 0; j < 2; j++)
-                    {
-                        bool active = draft[i] == j * 100;
-                        int left = 265 + 111 * j;
-                        Box(left, mid - 12, 111, 24, active ? (edit ? mint : lockedThumb) : dark);
-                        Text(T(j == 0 ? "Off" : "On"), left, mid - 13, 111, 26, 14,
-                            active ? bg : edit ? white : lockedThumb, TextAnchor.MiddleCenter);
-                    }
-                    continue;
-                }
                 float fill = 222f * (draft[i] - min[i]) / (max[i] - min[i]);
                 Box(265, mid - 1, 222, 2, edit ? hover : lockedTrack);
                 if (fill > 0) Box(265, mid - 1, fill, 2, edit ? mint : lockedFill);
                 Box(261 + fill, mid - 7, 8, 14, edit ? mint : lockedThumb);
-                Text(draft[i] + " %", 530, mid - 14, 77, 28, 16, !edit ? lockedThumb : waitUntil[i] > 0 ? soft : mint, TextAnchor.MiddleRight);
+                Text(draft[i] + (i == SliderInfo.JumpCount ? "" : " %"), 530, mid - 14, 77, 28, 16, !edit ? lockedThumb : waitUntil[i] > 0 ? soft : mint, TextAnchor.MiddleRight);
             }
             float bottom = Height - Footer - 65;
             Box(21, bottom, 586, 1, hover);
             string description = selected >= 0 ? SliderInfo.Help[keys[selected]][lang]
                 : T(tab == 0 ? "AmmoNote" : tab == 1 ? "EnemyNote" : "AdvancedNote");
             Text(description, 21, bottom + 7, 588, 24, 14, soft);
-            string note = selected == SliderInfo.DoubleJump
-                ? $"{T("Original")}  {T("Off")}"
-                : selected >= 0
-                ? $"{T("Range")}  {min[selected]}–{max[selected]} %     ·     {T("Original")}  {presets[0][selected]} %"
+            string unit = selected == SliderInfo.JumpCount ? "" : " %";
+            string note = selected >= 0
+                ? $"{T("Range")}  {min[selected]}–{max[selected]}{unit}     ·     {T("Original")}  {presets[0][selected]}{unit}"
                 : T(tab == 0 ? "FireNote" : tab == 1 ? "FoamNote" : "JumpNote");
             Text(Failure ? T("Error") : Time.unscaledTime < notice ? message : note, 21, bottom + 30, 588, 24, 14, soft);
         }

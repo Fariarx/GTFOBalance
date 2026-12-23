@@ -5,7 +5,7 @@ public class MenuNavigationTests
 {
     [TestCase(0, 5)]
     [TestCase(5, 14)]
-    [TestCase(14, 29)]
+    [TestCase(14, 34)]
     public void RowsWrapThroughEditableControls(int start, int end)
     {
         foreach (bool host in new[] { true, false })

@@ -1,12 +1,12 @@
 namespace GTFOBalance;
 
-// One byte per slider, expressed in five percentage point increments.
+// One byte per slider, expressed in steps for that slider.
 public static class Protocol
 {
     public static byte[] Pack(int[] values)
     {
         if (values.Length != SharedLobby.N) throw new ArgumentException(nameof(values));
-        return values.Select(n => checked((byte)(n / 5))).ToArray();
+        return values.Select((n, i) => checked((byte)(n / SliderInfo.Step(i)))).ToArray();
     }
 
     public static int[]? Read(SharedLobby peer, byte[] packet, int[] min, int[] max)
@@ -15,8 +15,8 @@ public static class Protocol
         var result = new int[SharedLobby.N];
         for (int i = 0; i < result.Length; i++)
         {
-            result[i] = 5 * packet[SharedLobby.Header + i];
-            if (!SliderInfo.ValidToggle(i, result[i]) || result[i] < min[i] || result[i] > max[i]) return null;
+            result[i] = SliderInfo.Step(i) * packet[SharedLobby.Header + i];
+            if (result[i] < min[i] || result[i] > max[i]) return null;
         }
         return peer.ReadHeader(packet) ? result : null;
     }

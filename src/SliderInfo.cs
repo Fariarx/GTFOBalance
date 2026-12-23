@@ -2,11 +2,12 @@ namespace GTFOBalance;
 
 internal static class SliderInfo
 {
-    internal const int DoubleJump = 23, JumpStrength = 24;
-    internal static bool ValidToggle(int index, int value) => index != DoubleJump || value is 0 or 100;
+    internal const int JumpCount = 23, JumpStrength = 24, Magazine = 29, Gravity = 30,
+        Vampirism = 31, Rocket = 32, Ice = 33;
+    internal static int Step(int index) => index is JumpCount or Vampirism ? 1 : 5;
 
-    internal static readonly int[] min = {5, 0, 0, 0, 0, 25, 0, 25, 25, 25, 25, 25, 50, 50, 50, 0, 75, 75, 75, 75, 80, 50, 0, 0, 50, 0, 0, 0, 0};
-    internal static readonly int[] max = {300, 300, 300, 100, 200, 200, 200, 300, 300, 300, 300, 300, 500, 300, 300, 150, 150, 150, 150, 200, 125, 300, 150, 100, 150, 300, 300, 300, 300};
+    internal static readonly int[] min = {5, 0, 0, 0, 0, 25, 0, 25, 25, 25, 25, 25, 50, 50, 50, 0, 75, 75, 75, 75, 80, 50, 0, 1, 50, 0, 0, 0, 0, 100, 10, 0, 0, 0};
+    internal static readonly int[] max = {300, 300, 300, 100, 200, 200, 200, 300, 300, 300, 300, 300, 500, 300, 300, 150, 150, 500, 150, 200, 500, 300, 150, 10, 150, 300, 300, 300, 300, 1000, 300, 100, 200, 100};
 
     // Language order matches BalancePanel.codes.
     internal static readonly Dictionary<string, string[]> Help = new()
@@ -34,11 +35,16 @@ internal static class SliderInfo
         ["JumpSpeed"] = new[] { "Initial upward speed. Higher jumps may cause more fall damage.", "Скорость отрыва от земли. Чем выше прыжок, тем опаснее падение.", "Absprunggeschwindigkeit. Höhere Sprünge können mehr Fallschaden verursachen.", "Vitesse au décollage. Un saut plus haut peut aggraver les dégâts de chute.", "Velocidad inicial del salto. Saltar más alto puede aumentar el daño al caer." },
         ["AirTime"] = new[] { "Time until your air runs out. 200% lets you last twice as long.", "Время до исчерпания воздуха. При 200% его хватит вдвое дольше.", "Zeit bis die Luft ausgeht. Bei 200 % reicht sie doppelt so lange.", "Temps avant de manquer d’air. À 200 %, la réserve dure deux fois plus.", "Tiempo hasta agotar el aire. Al 200 % dura el doble." },
         ["AirDamage"] = new[] { "Damage taken once your air supply is empty.", "Урон от удушья после того, как закончится воздух.", "Schaden durch Ersticken, wenn der Luftvorrat aufgebraucht ist.", "Dégâts de suffocation une fois la réserve d’air épuisée.", "Daño por asfixia cuando se agota el aire." },
-        ["DoubleJump"] = new[] { "Press jump again in midair for one extra jump before landing.", "Нажмите кнопку прыжка ещё раз в воздухе. Доступно один раз до посадки.", "Drücke in der Luft erneut die Sprungtaste. Einmal pro Sprung.", "Appuyez de nouveau en l’air pour sauter une fois de plus.", "Pulsa salto otra vez en el aire. Solo una vez antes de aterrizar." },
-        ["JumpStrength"] = new[] { "Second jump speed relative to the first. Higher jumps can hurt on landing.", "Сила относительно первого прыжка. Высокий прыжок опаснее при падении.", "Tempo des zweiten Sprungs relativ zum ersten. Fallschaden bleibt aktiv.", "Vitesse du second saut par rapport au premier. Attention aux chutes.", "Velocidad del segundo salto respecto al primero. Cuidado al caer." },
+        ["JumpCount"] = new[] {"Total jumps before landing. Press jump again for each extra jump.", "Всего прыжков до посадки. Для каждого нажмите прыжок ещё раз.", "Sprünge bis zur Landung. Für jeden Sprung erneut drücken.", "Nombre de sauts avant de toucher terre. Appuyez à chaque saut.", "Saltos antes de aterrizar. Pulsa de nuevo para cada salto."},
+        ["JumpStrength"] = new[] {"Air jump speed relative to the first jump.", "Сила каждого прыжка в воздухе относительно первого.", "Tempo der Luftsprünge relativ zum ersten Sprung.", "Vitesse des sauts en l’air par rapport au premier.", "Velocidad de los saltos en el aire respecto al primero."},
         ["MedUse"] = new[] { "Health restored by one medipack use, up to maximum health.", "Сколько здоровья вернёт одно применение аптечки, в пределах максимума.", "Heilung pro Einsatz eines Medikits bis zur maximalen Gesundheit.", "Santé rendue par utilisation du kit, dans la limite de la santé maximale.", "Salud recuperada por uso del botiquín, hasta el máximo." },
         ["AmmoUse"] = new[] { "Ammo restored to both guns per use. Capacity stays the same.", "Сколько патронов получат оба оружия за одно применение. Лимит прежний.", "Munition pro Einsatz für beide Waffen. Das Limit bleibt gleich.", "Munitions rendues aux deux armes par utilisation. Capacité inchangée.", "Munición para ambas armas por uso. La capacidad no cambia." },
         ["ToolUse"] = new[] { "Tool charge restored per use, including sentry refills.", "Сколько заряда вернёт один набор инструменту или турели за применение.", "Werkzeugladung pro Einsatz, auch für Geschütze.", "Charge rendue par utilisation aux outils et aux tourelles.", "Carga recuperada por uso para herramientas y torretas." },
         ["DisinfectUse"] = new[] { "Infection removed by one use of a disinfection pack.", "Насколько снизится заражение за одно применение набора дезинфекции.", "Infektion, die pro Anwendung eines Desinfektionspacks entfernt wird.", "Infection éliminée en une utilisation du kit de désinfection.", "Infección eliminada en un uso del kit de desinfección." },
+        ["Magazine"] = new[] {"Magazine size. Reserve ammunition is set separately.", "Вместимость магазина. Запас патронов задаётся отдельно.", "Magazingröße. Die Reserve wird separat eingestellt.", "Taille du chargeur. La réserve se règle séparément.", "Capacidad del cargador. La reserva se ajusta aparte."},
+        ["Gravity"] = new[] {"Lower values slow your fall and extend jumps. Try 15% for moon gravity.", "Чем меньше значение, тем дольше полёт. Для лунной гравитации — 15 %.", "Niedrige Werte verlängern Sprünge. 15 % für Mondschwerkraft.", "Une valeur basse prolonge le saut. Essayez 15 % pour la Lune.", "Los valores bajos alargan el salto. Prueba 15 % para la Luna."},
+        ["Vampirism"] = new[] {"Restores this share of maximum HP per enemy kill. 0% disables healing.", "Доля максимального здоровья за убийство врага. 0 % выключает эффект.", "Anteil der maximalen LP pro getötetem Gegner. 0 % deaktiviert.", "Part de vie maximale rendue par ennemi tué. 0 % pour désactiver.", "Porcentaje de vida máxima por enemigo abatido. 0 % desactiva."},
+        ["Rocket"] = new[] {"Extra speed after three seconds of sprinting. 0% disables the boost.", "Бонус к скорости за три секунды спринта. 0 % отключает ускорение.", "Zusatztempo nach drei Sekunden Sprint. 0 % deaktiviert.", "Bonus de vitesse après trois secondes de sprint. 0 % désactive.", "Velocidad extra tras tres segundos de carrera. 0 % desactiva."},
+        ["Ice"] = new[] {"More sliding when turning or stopping. 0% restores normal grip.", "Скольжение при повороте и остановке. 0 % возвращает обычное сцепление.", "Mehr Rutschen beim Drehen und Bremsen. 0 % für normalen Halt.", "Glisse en tournant ou en freinant. 0 % pour une adhérence normale.", "Deslizamiento al girar o frenar. 0 % para el agarre normal."},
     };
 }

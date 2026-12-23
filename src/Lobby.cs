@@ -7,8 +7,8 @@ namespace GTFOBalance;
 internal static class Lobby
 {
     internal static readonly SharedLobby Room = new();
-    private const string Snapshot = Plugin.Id + ".3.snapshot";
-    private const string Proposal = Plugin.Id + ".3.proposal";
+    private const string Snapshot = Plugin.Id + ".4.snapshot";
+    private const string Proposal = Plugin.Id + ".4.proposal";
     private static bool registered, hosting;
     private static ulong owner;
     private static float broadcastAt, retryAt;
@@ -24,16 +24,18 @@ internal static class Lobby
         if (Locked) return;
         var settings = owner != 0 && (hosting || Received) && BalanceData.Ready
             ? BalancePanel.Effective : null;
-        DoubleJump.Configure(settings);
+        MultiJump.Configure(settings);
         PackEffects.Configure(settings);
+        FunEffects.Configure(settings);
         Locked = true;
         BalancePanel.Leave();
     }
 
     internal static void Unlock()
     {
-        DoubleJump.Configure(null);
+        MultiJump.Configure(null);
         PackEffects.Configure(null);
+        FunEffects.Configure(null);
         Locked = false;
         broadcastAt = 0;
     }

@@ -51,12 +51,21 @@ internal static class BalanceData
             Multiply(18, p.crouchMoveSpeed, x => p.crouchMoveSpeed = x);
             Multiply(19, p.ladderMoveSpeed, x => p.ladderMoveSpeed = x);
             Multiply(20, p.jumpVelInitial, x => p.jumpVelInitial = x);
+            float jumpLimit = p.jumpVerticalVelocityMax;
+            rules.Add(v => p.jumpVerticalVelocityMax = jumpLimit * Math.Max(1f, v[20] / 100f) *
+                (v[SliderInfo.JumpCount] > 1 ? Math.Max(1f, v[SliderInfo.JumpStrength] / 100f) : 1f));
+            Multiply(SliderInfo.Gravity, p.jumpGravityMulDefault, x => p.jumpGravityMulDefault = x);
+            Multiply(SliderInfo.Gravity, p.jumpGravityMulButtonReleased, x => p.jumpGravityMulButtonReleased = x);
+            Multiply(SliderInfo.Gravity, p.jumpGravityMulAfterPeak, x => p.jumpGravityMulAfterPeak = x);
+            Multiply(SliderInfo.Gravity, p.jumpGravityMulFalling, x => p.jumpGravityMulFalling = x);
             Multiply(21, p.noAirTimeToEmpty, x => p.noAirTimeToEmpty = x);
             Multiply(22, p.noAirDamageRel, x => p.noAirDamageRel = x);
 
             foreach (var gun in GameDataBlockBase<ArchetypeDataBlock>.GetAllBlocks())
             {
                 if (gun == null || gun.name.StartsWith("GEAR_SentryGun", StringComparison.Ordinal)) continue;
+                if (gun.DefaultClipSize > 0)
+                    Quantity(SliderInfo.Magazine, gun.DefaultClipSize, x => gun.DefaultClipSize = x);
                 Multiply(1, gun.Damage, x => gun.Damage = x);
             }
             foreach (var zone in GameDataBlockBase<ExpeditionBalanceDataBlock>.GetAllBlocks())
