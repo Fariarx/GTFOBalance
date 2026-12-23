@@ -3,7 +3,7 @@ namespace GTFOBalance;
 // The host owns the revision of each slider. Changing permissions invalidates queued edits.
 public sealed class SharedLobby
 {
-    public const int N = 23;
+    public const int N = 29;
     public const int Header = 9 + N * 8;
     public long Revision { get; private set; }
     public bool Shared { get; private set; }
@@ -77,7 +77,7 @@ public sealed class SharedLobby
             seen[i] = true;
             long stamp = BitConverter.ToInt64(patch, j + 1);
             int n = BitConverter.ToInt16(patch, j + 9);
-            if (n < min[i] || n > max[i] || n % 5 != 0) return false;
+            if (!SliderInfo.ValidToggle(i, n) || n < min[i] || n > max[i] || n % 5 != 0) return false;
             if (stamp == Stamps[i] && n != current[i]) changes.Add(i, n);
         }
         if (changes.Count == 0) return false;

@@ -13,18 +13,39 @@ internal static class MenuInputGuard
 {
     [HarmonyPrefix] static bool Prefix() => !BalancePanel.Block;
 }
+[HarmonyPatch(typeof(PlayerChatManager), "UpdateTextChatInput")]
+internal static class MenuChatGuard
+{
+    [HarmonyPrefix] static bool Prefix() => !BalancePanel.Block;
+}
+
 internal static class BalancePanel
 {
-    static readonly string[] keys = {"Health", "GunDamage", "Ammo", "RegenCap", "FriendlyFire", "Enemies", "Patrols", "Medicine", "AmmoPacks", "Tools", "Disinfection", "Consumables", "Doors", "Foam", "RegenRate", "FallDamage", "WalkSpeed", "RunSpeed", "CrouchSpeed", "LadderSpeed", "JumpSpeed", "AirTime", "AirDamage"};
-    static readonly int[][] presets = { new[]{100, 100, 100, 20, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100}, new[]{125, 110, 120, 35, 75, 90, 80, 125, 125, 120, 125, 120, 130, 125, 125, 75, 100, 100, 105, 110, 100, 125, 75}, new[]{150, 125, 150, 50, 50, 75, 60, 150, 150, 150, 150, 150, 175, 150, 150, 50, 105, 105, 115, 125, 100, 150, 50} };
-    internal static readonly int[] min = {100, 100, 100, 20, 0, 25, 0, 25, 25, 25, 25, 25, 50, 50, 50, 0, 75, 75, 75, 75, 80, 50, 0};
-    internal static readonly int[] max = {200, 200, 200, 100, 100, 200, 200, 300, 300, 300, 300, 300, 500, 300, 300, 150, 150, 150, 150, 200, 125, 300, 150};
+    static readonly string[] keys = {"Health", "GunDamage", "Ammo", "RegenCap", "FriendlyFire", "Enemies", "Patrols", "Medicine", "AmmoPacks", "Tools", "Disinfection", "Consumables", "Doors", "Foam", "RegenRate", "FallDamage", "WalkSpeed", "RunSpeed", "CrouchSpeed", "LadderSpeed", "JumpSpeed", "AirTime", "AirDamage", "DoubleJump", "JumpStrength", "MedUse", "AmmoUse", "ToolUse", "DisinfectUse"};
+    static readonly int[][] presets = { new[]{100, 100, 100, 20, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 0, 100, 100, 100, 100, 100}, new[]{125, 110, 120, 35, 75, 90, 80, 125, 125, 120, 125, 120, 130, 125, 125, 75, 100, 100, 105, 110, 100, 125, 75, 0, 100, 100, 100, 100, 100}, new[]{150, 125, 150, 50, 50, 75, 60, 150, 150, 150, 150, 150, 175, 150, 150, 50, 105, 105, 115, 125, 100, 150, 50, 0, 100, 100, 100, 100, 100} };
+    internal static readonly int[] min = SliderInfo.min, max = SliderInfo.max;
     static readonly string[] languages = {"English", "Русский", "Deutsch", "Français", "Español"};
     static readonly string[] codes = { "en", "ru", "de", "fr", "es" };
     static ConfigEntry<string> language = null!;
     static int lang;
     static readonly Dictionary<string,string[]> translations = new()
     {
+        ["DoubleJump"] = new[] {"Double jump", "Двойной прыжок", "Doppelsprung", "Double saut", "Salto doble"},
+        ["JumpStrength"] = new[] {"Second jump power", "Сила 2-го прыжка", "Zweiter Sprung", "Force du 2ᵉ saut", "Fuerza del 2.º salto"},
+        ["Off"] = new[] {"Off", "Выкл", "Aus", "Non", "No"},
+        ["On"] = new[] {"On", "Вкл", "Ein", "Oui", "Sí"},
+        ["MedUse"] = new[] {"Medipack healing", "Лечение аптечкой", "Heilung pro Medikit", "Soins par kit", "Cura por botiquín"},
+        ["AmmoUse"] = new[] {"Ammo per use", "Патроны за раз", "Munition pro Einsatz", "Munitions par dose", "Munición por uso"},
+        ["ToolUse"] = new[] {"Tool charge per use", "Заряд за раз", "Ladung pro Einsatz", "Charge par dose", "Carga por uso"},
+        ["DisinfectUse"] = new[] {"Disinfection per use", "Дезинфекция за раз", "Desinfektion pro Dosis", "Désinfection par dose", "Desinfección por uso"},
+        ["Range"] = new[] {"Range", "Диапазон", "Bereich", "Plage", "Rango"},
+        ["Nav"] = new[] {
+            "Arrows / D-pad: navigate and adjust     Tab / LB / RB: tabs     Enter / A: select",
+            "Стрелки / крестовина: управление     Tab / LB / RB: вкладки     Enter / A: выбор",
+            "Pfeile / Steuerkreuz: steuern     Tab / LB / RB: Tabs     Enter / A: Auswahl",
+            "Flèches / croix : naviguer     Tab / LB / RB : onglets     Entrée / A : choisir",
+            "Flechas / cruceta: navegar     Tab / LB / RB: pestañas     Enter / A: elegir"
+        },
         ["Balance"] = new[] {"BALANCE", "БАЛАНС", "BALANCE", "ÉQUILIBRE", "EQUILIBRIO"},
         ["Player"] = new[] {"Player", "Игрок", "Spieler", "Joueur", "Jugador"},
         ["Expedition"] = new[] {"Expedition", "Экспедиция", "Expedition", "Expédition", "Expedición"},
@@ -93,7 +114,12 @@ internal static class BalancePanel
         lang = Math.Max(0, Array.IndexOf(codes, language.Value));
         for (int i = 0; i < keys.Length; i++)
         {
-            fields[i] = cfg.Bind("Balance", keys[i], (float)presets[0][i], new ConfigDescription(translations[keys[i]][0] + " (%)", new AcceptableValueRange<float>(min[i], max[i])));
+            bool toggle = i == SliderInfo.DoubleJump;
+            AcceptableValueBase limits = toggle ? new AcceptableValueList<float>(0, 100)
+                : new AcceptableValueRange<float>(min[i], max[i]);
+            string unit = toggle ? " (0 = off, 100 = on)" : " (%)";
+            fields[i] = cfg.Bind("Balance", keys[i], (float)presets[0][i],
+                new ConfigDescription(translations[keys[i]][0] + unit + " — " + SliderInfo.Help[keys[i]][0], limits));
         }
     }
     internal static int[]? Session;
@@ -104,7 +130,7 @@ internal static class BalancePanel
     internal static void Reload() { Session = null; local = Local(); }
     static int V(int i) => Effective[i];
     static bool open, client, failedUI;
-    static int tab, drag = -1;
+    static int tab;
     static int[] draft = new int[SharedLobby.N];
     static string message = "";
     static int guard = -1;
@@ -117,8 +143,9 @@ internal static class BalancePanel
     static float notice;
     static int start => tab == 0 ? 0 : tab == 1 ? 5 : 14;
     static int end => tab == 0 ? 5 : tab == 1 ? 14 : SharedLobby.N;
-    static int selected;
-    static float s, x, y, mx, my;
+    const int Permissions = -3, Tabs = -2, Profiles = -1;
+    static int selected, choice;
+    static float s, x, y;
     static bool edit => Lobby.Active && (SNet.IsMaster || (client && Lobby.Received && Room.Shared))
         && !Failure && BalanceData.Ready;
     static int[] Current() => (int[])Effective.Clone();
@@ -139,7 +166,6 @@ internal static class BalancePanel
                 {
                     notice = Time.unscaledTime + 3;
                     message = T(keys[i]) + " · " + T("Conflict");
-                    if (drag == i) drag = -1;
                 }
                 basis[i] = Room.Stamps[i]; dirty[i] = false; waitUntil[i] = 0;
             }
@@ -151,10 +177,15 @@ internal static class BalancePanel
         }
         if (!dirty.Any(v => v)) autosave.Cancel();
     }
-    static CursorLockMode oldLock;
     static readonly LobbyDebounce autosave = new();
     static void Finish() { if (lobby) Commit(true); Close(); }
-    static void Close() { autosave.Cancel(); if (open) UnityEngine.Cursor.lockState = oldLock; open = false; drag = -1; guard = Time.frameCount + 2; }
+    static void Close()
+    {
+        autosave.Cancel();
+        if (!open) return;
+        open = false;
+        guard = Time.frameCount + 2;
+    }
     internal static void Leave() { if (open) Close(); }
     internal static void CloseError(Exception e)
     {
@@ -186,7 +217,7 @@ internal static class BalancePanel
     {
         if (!Allowed || !edit) return;
         Refresh();
-        if (!autosave.Take(Time.unscaledTime, drag >= 0, immediate)) return;
+        if (!autosave.Take(Time.unscaledTime, false, immediate)) return;
         var patch = Room.Edit(draft, dirty);
         if (client)
         {
@@ -205,10 +236,9 @@ internal static class BalancePanel
     static readonly string[] tabs = { "Player", "Expedition", "Settings", "Advanced" };
     static readonly int[] edges = {21, 100, 222, 337, 469};
     static int LangX(int i) => 21 + i * 586 / 5;
-    static bool LangHit(int i) => Hit(LangX(i), 123, LangX(i+1)-LangX(i), 30);
-    static float Height => !open ? 96 : tab == 2 ? 211 : !lobby ? 188 : RowTop + (end - start) * RowStep + 70;
+    const int Footer = 31;
+    static float Height => !open ? 96 : Footer + (tab == 2 ? 211 : !lobby ? 188 : RowTop + (end - start) * RowStep + 70);
     static int AccessX(int mode) => 333 + mode * 76;
-    static bool AccessHit(int mode) => Hit(AccessX(mode), 13, 76, 24);
     static readonly string[] profileNames = { "Original", "Medium", "Easy", "Custom" };
     static readonly int[] custom = new int[SharedLobby.N];
     static readonly bool[] remembered = new bool[4];
@@ -235,7 +265,6 @@ internal static class BalancePanel
     }
     static int PresetX(int mode) => 21 + mode * 586 / 4;
     static int PresetWidth(int mode) => PresetX(mode + 1) - PresetX(mode);
-    static bool PresetHit(int mode) => Hit(PresetX(mode), 86, PresetWidth(mode), 28);
     static void ChooseAccess(int mode)
     {
         if (client || !edit || Room.Shared == (mode == 1)) return;
@@ -246,20 +275,59 @@ internal static class BalancePanel
     }
     static void Layout()
     {
-        s = Math.Min(1.25f, Math.Min(Screen.width / 680f, Screen.height / 576f));
+        s = Math.Min(1.25f, Math.Min(Screen.width / 680f, Screen.height / Math.Max(576f, Height + 22f)));
         x = (Screen.width - 628 * s) / 2; y = (Screen.height - Height * s) / 2;
-        var pos = Input.mousePosition;
-        mx = (pos.x - x) / s; my = (Screen.height - pos.y - y) / s;
     }
-    static bool Hit(float a, float b, float w, float h) => mx >= a && mx < a + w && my >= b && my < b + h;
     static int Row(int i) => RowTop + (i - start) * RowStep;
-    static void Page(int i) { tab = i; selected = start; drag = -1; }
+    static void Page(int i) { tab = i; selected = Tabs; }
     static void Set(int i, int n)
     {
         int value = Math.Clamp(n, min[i], max[i]);
         if (draft[i] == value || waitUntil[i] > 0) return;
         draft[i] = value; dirty[i] = value != V(i);
         autosave.Changed(Time.unscaledTime, dirty.Any(v => v));
+    }
+    static void Navigate(int dx, int dy, bool apply)
+    {
+        bool canEdit = lobby && edit && (!client || Lobby.Received);
+        bool inspect = lobby && (!client || Lobby.Received);
+        if (!canEdit && selected is Profiles or Permissions) selected = Tabs;
+        if (selected == Tabs)
+        {
+            if (dx != 0) { Page(MenuNavigation.Step(tab, dx, 0, tabs.Length)); return; }
+            if (apply) dy = 1;
+            if (dy == 0 || (tab != 2 && !inspect)) return;
+        }
+        if (tab == 2)
+        {
+            if (dy != 0) selected = selected == Tabs ? 0 : Tabs;
+            else if (dx != 0) SetLanguage(MenuNavigation.Step(lang, dx, 0, languages.Length));
+            return;
+        }
+        if (dy != 0)
+        {
+            selected = MenuNavigation.Row(selected, dy, start, end, !client, canEdit);
+            if (selected == Profiles) choice = ActiveProfile();
+            if (selected == Permissions) choice = Room.Shared ? 1 : 0;
+            return;
+        }
+        if (!canEdit) return;
+        if (selected >= 0)
+        {
+            if (selected == SliderInfo.DoubleJump)
+            {
+                if (dx != 0 || apply) Set(selected, 100 - draft[selected]);
+            }
+            else if (dx != 0) Set(selected, draft[selected] + dx * 5);
+            if (apply) Commit(true);
+            return;
+        }
+        bool customAvailable = remembered[tab] || ActiveProfile() == presets.Length;
+        int count = selected == Permissions ? 2 : (customAvailable ? profileNames.Length : presets.Length);
+        choice = MenuNavigation.Step(choice, dx, 0, count);
+        if (!apply) return;
+        if (selected == Permissions) ChooseAccess(choice);
+        else ChooseProfile(choice);
     }
     static void Toggle()
     {
@@ -274,8 +342,6 @@ internal static class BalancePanel
         toastUntil = 0;
         Plugin.Logger.LogInfo($"F6 opened in {openedAt}");
         if (lobby) { client = Lobby.Client; CopyValues(); }
-        oldLock = UnityEngine.Cursor.lockState;
-        UnityEngine.Cursor.lockState = CursorLockMode.None;
         Page(0); message = ""; open = true;
     }
     internal static void Update()
@@ -283,62 +349,28 @@ internal static class BalancePanel
         if (failedUI) return;
         if (open && (GameStateManager.CurrentStateName != openedAt || lobby != Allowed || (lobby && client != Lobby.Client)))
         { Close(); return; }
-        if (Input.GetKeyDown(KeyCode.F6)) Toggle();
+        int pad = Gamepad.Poll(Time.unscaledTime, Application.isFocused);
+        bool Press(int mask) => (pad & mask) != 0;
+        if (Input.GetKeyDown(KeyCode.F6) || Press(Gamepad.Toggle)) { Toggle(); return; }
         if (!open) return;
-        if (Input.GetKeyDown(KeyCode.Escape)) { Finish(); return; }
-        if (UnityEngine.Cursor.lockState != CursorLockMode.None) UnityEngine.Cursor.lockState = CursorLockMode.None;
+        if (Input.GetKeyDown(KeyCode.Escape) || Press(Gamepad.Back)) { Finish(); return; }
         if (lobby) Refresh();
-        if (Input.GetKeyDown(KeyCode.Tab)) Page((tab + 1) % tabs.Length);
-        Layout();
-        if (Input.GetMouseButtonDown(0))
+        if (Input.GetKeyDown(KeyCode.Tab) || Press(Gamepad.Previous | Gamepad.Next))
         {
-            if (Hit(510, 9, 97, 32)) { Finish(); return; }
-            for (int j = 0; j < tabs.Length; j++)
-                if (Hit(edges[j], 43, edges[j+1]-edges[j], 34)) { Page(j); return; }
-            if (tab == 2)
-                for (int j = 0; j < languages.Length; j++) if (LangHit(j)) SetLanguage(j);
+            bool back = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || Press(Gamepad.Previous);
+            Page(MenuNavigation.Step(tab, back ? -1 : 1, 0, tabs.Length));
         }
-        if (tab == 2)
+        else
         {
-            if (Input.GetKeyDown(KeyCode.LeftArrow)) SetLanguage((lang + languages.Length - 1) % languages.Length);
-            if (Input.GetKeyDown(KeyCode.RightArrow)) SetLanguage((lang + 1) % languages.Length);
-            if (lobby && autosave.Pending) Commit(false);
-            return;
+            int dx = Input.GetKeyDown(KeyCode.LeftArrow) || Press(Gamepad.Left) ? -1 :
+                Input.GetKeyDown(KeyCode.RightArrow) || Press(Gamepad.Right) ? 1 : 0;
+            int dy = Input.GetKeyDown(KeyCode.UpArrow) || Press(Gamepad.Up) ? -1 :
+                Input.GetKeyDown(KeyCode.DownArrow) || Press(Gamepad.Down) ? 1 : 0;
+            bool apply = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)
+                || Input.GetKeyDown(KeyCode.Space) || Press(Gamepad.Accept);
+            Navigate(dx, dy, apply);
         }
-        if (!lobby) return;
-        if (Input.GetKeyDown(KeyCode.UpArrow)) selected = Math.Max(start, selected - 1);
-        if (Input.GetKeyDown(KeyCode.DownArrow)) selected = Math.Min(end - 1, selected + 1);
-        if (edit)
-        {
-            if (Input.GetKeyDown(KeyCode.LeftArrow)) Set(selected, draft[selected] - 5);
-            if (Input.GetKeyDown(KeyCode.RightArrow)) Set(selected, draft[selected] + 5);
-            if (Input.GetKeyDown(KeyCode.Return)) Commit(true);
-        }
-        if (Input.GetMouseButtonDown(0))
-        {
-            for (int j = 0; j < 2; j++)
-            {
-                if (!AccessHit(j)) continue;
-                ChooseAccess(j);
-                return;
-            }
-            if (edit)
-            {
-                for (int j = 0; j < profileNames.Length; j++) if (PresetHit(j)) ChooseProfile(j);
-                for (int i = start; i < end; i++)
-                {
-                    int r = Row(i);
-                    if (!Hit(19, r, 590, RowStep)) continue;
-                    selected = i;
-                    if (Hit(223, r, 30, RowStep)) Set(i, draft[i] - 5);
-                    if (Hit(499, r, 30, RowStep)) Set(i, draft[i] + 5);
-                    if (Hit(253, r, 246, RowStep)) drag = i;
-                }
-            }
-        }
-        if (!Input.GetMouseButton(0)) drag = -1;
-        if (drag >= 0 && edit) Set(drag, min[drag] + 5 * (int)Math.Round((mx - 265) / 222 * (max[drag] - min[drag]) / 5));
-        if (autosave.Pending) Commit(false);
+        if (lobby && autosave.Pending) Commit(false);
     }
     static readonly Color bg = new(.062f, .092f, .115f, 1f), mint = new(.41f, .91f, .76f, 1f), white = new(.95f, .97f, .99f, 1f), soft = new(.66f, .74f, .79f, 1f), dark = new(.14f, .19f, .22f, 1f), hover = new(.21f, .31f, .34f, 1f);
     static readonly Color lockedTrack = new(.25f, .27f, .29f, 1f);
@@ -373,13 +405,16 @@ internal static class BalancePanel
             GUI.color = new Color(0, 0, 0, .46f);
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
             Box(0, 0, 628, Height, bg);
+            Box(21, Height - Footer, 586, 1, hover);
+            Text(T("Nav"), 18, Height - Footer + 1, 592, Footer - 2, 13, soft, TextAnchor.MiddleCenter);
             Text("GTFO   /   " + T("Balance"), 21, 8, 201, 34, 18, white);
-            Text("F6  /  ESC", 510, 9, 97, 32, 14, soft, TextAnchor.MiddleRight);
+            Text("F6  /  ESC  /  B", 488, 9, 119, 32, 14, soft, TextAnchor.MiddleRight);
             Box(21, 77, 586, 1, hover);
             for (int j = 0; j < tabs.Length; j++)
             {
                 int a = edges[j], w = edges[j+1]-a;
-                Text(T(tabs[j]), a, 43, w, 33, 16, tab == j ? mint : Hit(a,43,w,34) ? white : soft, TextAnchor.MiddleCenter);
+                if (selected == Tabs && tab == j) Box(a, 43, w, 33, dark);
+                Text(T(tabs[j]), a, 43, w, 33, 16, tab == j ? mint : soft, TextAnchor.MiddleCenter);
                 if (tab == j) Box(a, 76, w, 2, mint);
             }
 
@@ -389,7 +424,8 @@ internal static class BalancePanel
                 for (int j = 0; j < languages.Length; j++)
                 {
                     int a = LangX(j), w = LangX(j+1)-a;
-                    Box(a, 123, w, 30, j == lang ? mint : LangHit(j) ? hover : dark);
+                    Box(a, 123, w, 30, j == lang ? mint : dark);
+                    if (selected != Tabs && j == lang) Box(a, 155, w, 2, white);
                     Text(languages[j], a, 123, w, 30, 15, j == lang ? bg : white, TextAnchor.MiddleCenter);
                 }
                 Text(T("Local"), 21, 163, 586, 32, 14, soft);
@@ -414,7 +450,8 @@ internal static class BalancePanel
             {
                 bool active = Room.Shared == (j == 1);
                 int a = AccessX(j);
-                Box(a, 13, 76, 24, active ? mint : !client && edit && AccessHit(j) ? hover : dark);
+                Box(a, 13, 76, 24, active ? mint : selected == Permissions && choice == j ? hover : dark);
+                if (edit && selected == Permissions && choice == j) Box(a, 38, 76, 2, white);
                 Text(T(j == 0 ? "Host" : "All"), a, 11, 76, 28, 14, active ? bg : white, TextAnchor.MiddleCenter);
             }
             int activeProfile = ActiveProfile();
@@ -423,17 +460,32 @@ internal static class BalancePanel
                 bool same = j == activeProfile;
                 bool available = j < presets.Length || remembered[tab];
                 int a = PresetX(j);
-                Box(a, 86, PresetWidth(j), 28, same ? mint : edit && available && PresetHit(j) ? hover : dark);
+                Box(a, 86, PresetWidth(j), 28, same ? mint : selected == Profiles && choice == j ? hover : dark);
+                if (edit && selected == Profiles && choice == j) Box(a, 115, PresetWidth(j), 2, white);
                 Text(T(profileNames[j]), a, 86, PresetWidth(j), 28, 15, same ? bg : available ? white : soft, TextAnchor.MiddleCenter);
             }
             for (int i = start; i < end; i++)
             {
                 int r = Row(i), mid = r + RowStep / 2;
-                Text(T(keys[i]), 21, mid - 14, 202, 28, 16, white);
-                if (edit)
+                bool focus = selected == i;
+                if (focus) Box(14, r, 600, RowStep, dark);
+                Text(T(keys[i]), 21, mid - 14, 202, 28, 16, focus && edit ? mint : white);
+                if (focus && edit)
                 {
-                    Text("−", 223, mid - 14, 30, 28, 18, Hit(223, r, 30, RowStep) ? mint : white, TextAnchor.MiddleCenter);
-                    Text("+", 499, mid - 14, 30, 28, 18, Hit(499, r, 30, RowStep) ? mint : white, TextAnchor.MiddleCenter);
+                    Text("<", 223, mid - 14, 30, 28, 16, mint, TextAnchor.MiddleCenter);
+                    Text(">", 499, mid - 14, 30, 28, 16, mint, TextAnchor.MiddleCenter);
+                }
+                if (i == SliderInfo.DoubleJump)
+                {
+                    for (int j = 0; j < 2; j++)
+                    {
+                        bool active = draft[i] == j * 100;
+                        int left = 265 + 111 * j;
+                        Box(left, mid - 12, 111, 24, active ? (edit ? mint : lockedThumb) : dark);
+                        Text(T(j == 0 ? "Off" : "On"), left, mid - 13, 111, 26, 14,
+                            active ? bg : edit ? white : lockedThumb, TextAnchor.MiddleCenter);
+                    }
+                    continue;
                 }
                 float fill = 222f * (draft[i] - min[i]) / (max[i] - min[i]);
                 Box(265, mid - 1, 222, 2, edit ? hover : lockedTrack);
@@ -441,15 +493,18 @@ internal static class BalancePanel
                 Box(261 + fill, mid - 7, 8, 14, edit ? mint : lockedThumb);
                 Text(draft[i] + " %", 530, mid - 14, 77, 28, 16, !edit ? lockedThumb : waitUntil[i] > 0 ? soft : mint, TextAnchor.MiddleRight);
             }
-            float bottom = Height - 65;
+            float bottom = Height - Footer - 65;
             Box(21, bottom, 586, 1, hover);
-            Text(T(tab == 0 ? "AmmoNote" : tab == 1 ? "EnemyNote" : "AdvancedNote"), 21, bottom + 7, 588, 24, 14, soft);
-            string note = T(tab == 0 ? "FireNote" : tab == 1 ? "FoamNote" : "JumpNote");
+            string description = selected >= 0 ? SliderInfo.Help[keys[selected]][lang]
+                : T(tab == 0 ? "AmmoNote" : tab == 1 ? "EnemyNote" : "AdvancedNote");
+            Text(description, 21, bottom + 7, 588, 24, 14, soft);
+            string note = selected == SliderInfo.DoubleJump
+                ? $"{T("Original")}  {T("Off")}"
+                : selected >= 0
+                ? $"{T("Range")}  {min[selected]}–{max[selected]} %     ·     {T("Original")}  {presets[0][selected]} %"
+                : T(tab == 0 ? "FireNote" : tab == 1 ? "FoamNote" : "JumpNote");
             Text(Failure ? T("Error") : Time.unscaledTime < notice ? message : note, 21, bottom + 30, 588, 24, 14, soft);
         }
-        finally { if (open) { Box(mx - 1, my - 5, 2, 11, white); Box(mx - 5, my - 1, 11, 2, white); } GUI.color = color; GUI.depth = depth; }
+        finally { GUI.color = color; GUI.depth = depth; }
     }
 }
-
-
-

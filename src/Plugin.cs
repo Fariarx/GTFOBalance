@@ -8,7 +8,7 @@ using GTFO.API;
 
 namespace GTFOBalance;
 
-[BepInPlugin(Id, "GTFO Balance", "1.0.0")]
+[BepInPlugin(Id, "GTFO Balance", "1.2.0")]
 [BepInProcess("GTFO.exe")]
 [BepInDependency("dev.gtfomodding.gtfo-api")]
 public sealed class Plugin : BasePlugin
@@ -21,7 +21,9 @@ public sealed class Plugin : BasePlugin
         BalancePanel.Bind(Config);
         BalancePanel.Reload();
         var harmony = new Harmony(Id);
+        harmony.CreateClassProcessor(typeof(MenuChatGuard)).Patch();
         harmony.CreateClassProcessor(typeof(MenuInputGuard)).Patch();
+        harmony.CreateClassProcessor(typeof(PackPatches)).Patch();
         harmony.CreateClassProcessor(typeof(BalanceData)).Patch();
         LevelAPI.OnBuildStart += Lobby.Freeze;
         LevelAPI.OnLevelCleanup += Lobby.Unlock;
@@ -39,6 +41,16 @@ public sealed class PanelDriver : MonoBehaviour
         Lobby.Tick();
         try { BalancePanel.Update(); }
         catch (Exception ex) { BalancePanel.CloseError(ex); }
+    }
+
+    private void LateUpdate()
+    {
+        try { DoubleJump.Tick(); }
+        catch (Exception ex)
+        {
+            DoubleJump.Configure(null);
+            Plugin.Logger.LogError("Double jump disabled for this expedition: " + ex);
+        }
     }
 
     private void OnGUI()

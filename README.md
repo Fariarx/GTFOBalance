@@ -18,12 +18,31 @@ Remove earlier development builds of Balance F6 before installing. Avoid other m
 | --- | --- |
 | Player | Health, weapon damage, starting ammo and capacity, regeneration cap, friendly fire |
 | Expedition | Enemy budget, patrols, medical supplies, ammo, tool refills, disinfection, consumables, weak doors and foam |
-| Advanced | Regeneration speed, fall damage, walking, sprinting, crouching, ladder speed, jump velocity, air supply and suffocation damage |
+| Advanced | Regeneration speed, fall damage, walking, sprinting, crouching, ladder speed, jump velocity, air supply, suffocation damage, double jump, second jump power and four pack effects |
 | Settings | Local menu language. English, Russian, German, French or Spanish |
+
+**Pack effects** are the last four rows of Advanced. Each ranges from 0% to 300% of the normal amount per use in steps of 5 percentage points. All presets use 100%. Adjust healing, ammo for both guns, charge for tools and sentries, and infection removal separately. For example, 150% gives 1.5 times the usual amount, up to the normal capacity. At 0% a use can still consume a charge without restoring anything. The Expedition tab controls how much is placed in each zone.
+
+**Double jump** is off in every preset. In Advanced, enable it with Left/Right or Enter/A. Press the normal jump button a second time in the air after jumping from the ground. Holding the button or walking off a ledge does not grant another jump. Second jump power sets vertical launch speed to 50–150% of the configured first jump speed (default 100%). Fall damage still follows your fall damage setting. This applies to human players using the mod. Use version 1.2.0 on every machine because earlier versions use a different lobby message format.
 
 Profiles apply only to the current tab. **Custom** recalls the last manual combination when switching back from a preset in the same game session. Use **Original** on all three balance tabs to reset the values.
 
-Drag a slider or use the plus and minus buttons. Tab switches pages. Changes apply after a half-second pause once the slider is released. Enter applies immediately. F6 or Escape applies and closes. Balance changes lock when generation starts. Settings is available before entering a lobby.
+Version 1.2.0 uses keyboard and XInput gamepad controls only. Mouse interaction has been removed. The highlighted tab has focus when the menu opens.
+
+| Action | Keyboard | XInput controller |
+| --- | --- | --- |
+| Open or close | F6 | Back + Start (View + Menu) |
+| Move between rows | Up / Down | D-pad or left stick up / down |
+| Switch tabs while on the tab strip, change an option or adjust a slider | Left / Right | D-pad or left stick left / right |
+| Switch tabs from any row | Shift+Tab / Tab | LB / RB |
+| Confirm a preset or editing permission | Enter or Space | A |
+| Apply and close | Esc | B |
+
+From the tab strip, move down to presets, then down again to the first slider. Hosts can move up from the strip to select **Host** or **All**. In Settings, move down and use left/right to pick your language. Settings also works before joining a lobby.
+
+Highlight a slider to see its effect, range and original value below the divider. Players without editing rights can browse the same descriptions. Health ranges from 5% to 300%, gun damage and ammo from 0% to 300%, regeneration limit from 0% to 100%, and friendly fire from 0% to 200%. The regeneration limit is a share of maximum health. The other percentages scale the original values.
+
+Sliders change in steps of five percentage points. Changes apply after half a second without input. Confirm on a slider to apply immediately. Balance changes lock when generation starts.
 
 - **Host** is the default. Other players see gray controls.
 - **All** lets players suggest edits. The host accepts the first change to each slider and merges independent changes. Switching back to Host keeps accepted values.

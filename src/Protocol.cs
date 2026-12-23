@@ -16,7 +16,7 @@ public static class Protocol
         for (int i = 0; i < result.Length; i++)
         {
             result[i] = 5 * packet[SharedLobby.Header + i];
-            if (result[i] < min[i] || result[i] > max[i]) return null;
+            if (!SliderInfo.ValidToggle(i, result[i]) || result[i] < min[i] || result[i] > max[i]) return null;
         }
         return peer.ReadHeader(packet) ? result : null;
     }
